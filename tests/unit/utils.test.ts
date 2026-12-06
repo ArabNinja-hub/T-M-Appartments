@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { getSiteUrl } from "@/lib/env";
 import {
   addDaysISODate,
   calculateNights,
@@ -54,5 +55,22 @@ describe("security & formatting helpers", () => {
   it("creates clean URL slugs", () => {
     expect(slugify("  T & M Deluxe — Two Bedroom! ")).toBe("t-and-m-deluxe-two-bedroom");
     expect(slugify("---")).toBe("");
+  });
+});
+
+describe("getSiteUrl", () => {
+  const original = process.env.NEXT_PUBLIC_SITE_URL;
+  afterEach(() => {
+    if (original === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = original;
+  });
+
+  it("preserves GitHub Pages project subpaths and strips trailing slashes", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://arabninja-hub.github.io/T-M-Appartments/";
+    expect(getSiteUrl()).toBe("https://arabninja-hub.github.io/T-M-Appartments");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://stay.example.com/";
+    expect(getSiteUrl()).toBe("https://stay.example.com");
+    process.env.NEXT_PUBLIC_SITE_URL = "not-a-url";
+    expect(getSiteUrl()).toBe("http://localhost:3000");
   });
 });

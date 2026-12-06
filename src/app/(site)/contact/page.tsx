@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PLACEHOLDER_LABELS } from "@/config/site";
 import { getRepository } from "@/lib/db";
@@ -20,9 +21,11 @@ export const metadata = buildPageMetadata({
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ apartment?: string }>;
+  searchParams?: Promise<{ apartment?: string }>;
 }) {
-  const { apartment } = await searchParams;
+  const isStaticSite = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+  const { apartment } =
+    !isStaticSite && searchParams ? await searchParams : { apartment: undefined };
   const [settings, repo] = await Promise.all([getSiteSettings(), getRepository()]);
   const apartments = await repo.listApartments();
   const enquiryOptions = apartments.map((a) => ({
@@ -122,11 +125,15 @@ export default async function ContactPage({
                 {settings.responseTimeNote ? ` ${settings.responseTimeNote}` : ""}
               </p>
               <div className="mt-8">
-                <EnquiryForm
-                  apartments={enquiryOptions}
-                  initialApartmentId={apartment ?? ""}
-                  headingId="contact-form-heading"
-                />
+                <Suspense fallback={<div className="min-h-[520px]" aria-hidden="true" />}>
+                  <EnquiryForm
+                    apartments={enquiryOptions}
+                    initialApartmentId={apartment ?? ""}
+                    headingId="contact-form-heading"
+                    businessWhatsApp={settings.whatsapp}
+                    businessEmail={settings.email}
+                  />
+                </Suspense>
               </div>
             </div>
 

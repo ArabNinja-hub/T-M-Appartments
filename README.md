@@ -207,7 +207,7 @@ If your environment cannot download Playwright's bundled Chromium, point `PLAYWR
 
 ## Deploying to a public URL
 
-This is a full-stack Next.js app (Server Actions, `/api/enquiries`, admin auth, database writes), so **static hosting such as GitHub Pages will not work**. Choose one of these two supported setups:
+By default this is a full-stack Next.js app (Server Actions, `/api/enquiries`, admin auth, database writes). It supports **three** deployment modes: full-stack Node with a persistent disk (Option A), Vercel + Supabase (Option B), or a static public brochure on GitHub Pages (Option C, automated via GitHub Actions).
 
 ### Option A — Single Node host with a persistent disk (simplest; keeps built-in SQLite, no Supabase needed)
 Works on **Render** (Web Service + Persistent Disk), **Railway** (service + volume), **Fly.io**, or any VPS running Node ≥ 22.12:
@@ -229,7 +229,17 @@ Serverless filesystems are ephemeral/read-only, so local SQLite and local upload
 2. Import the GitHub repo into Vercel (Next.js is auto-detected; no custom build settings needed).
 3. Add `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`, and optional Resend keys in Vercel → Project → Environment Variables, then redeploy.
 
-> GitHub alone cannot deploy this app from CI without a hosting account connected — link Render, Railway, or Vercel to `ArabNinja-hub/T-M-Appartments` in the hosting provider's dashboard (no tokens need to be shared in chat).
+> For the full admin dashboard + stored enquiries (`/admin`, reference numbers, email notifications), use Option A or B — no API tokens need to be shared in chat.
+
+### Option C — GitHub Pages (static public brochure via GitHub Actions)
+Live at **`https://arabninja-hub.github.io/T-M-Appartments/`**. `.github/workflows/deploy-pages.yml` runs typecheck, ESLint, and unit tests on every push to `main`, then builds and deploys the static export (`npm run build:pages`) to GitHub Pages (`build_type: workflow`).
+
+What the static build includes and intentionally omits:
+- **Included:** all public pages (`/`, `/accommodation`, both apartment detail pages, `/gallery`, `/about`, `/contact`, `/enquire`, `/privacy`), self-hosted fonts & local placeholder photos under the `/T-M-Appartments` base path (via `src/lib/image-loader.ts`), canonical/OG/JSON-LD URLs, `robots.txt`, `sitemap.xml`, `.nojekyll`, and the branded `404.html`.
+- **Omitted on static hosting:** `/admin`, `/api/*`, `/uploads/*`, Server Actions, and server-stored enquiry references. `scripts/build-pages.mjs` temporarily stashes those server-only routes during the export and always restores them in a `finally` block.
+- **Honest enquiry handoff on Pages:** `EnquiryForm` still validates every field with Zod, then prepares a formatted stay request and offers **Send on WhatsApp**, **Send by Email**, and **Copy enquiry details** — explicitly stating that nothing has been transmitted or stored until the guest sends it in their own app. Quick-enquiry date pre-fill works client-side via `useSearchParams`.
+- **Content updates on Pages:** apartment text/photos come from `src/lib/db/local/seed.ts` (built into a fresh throwaway seed DB at export time; your local `data/local.db` is never touched). Public contact overrides can be set in **GitHub → Settings → Secrets and variables → Actions → Variables** as `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_PHONE_NUMBER`, and `NEXT_PUBLIC_CONTACT_EMAIL` (re-run the workflow after changing them).
+- **Local preview of the Pages build:** run `npm run build:pages` (outputs `./out`), then serve `out/` mounted at `/T-M-Appartments/`. Note `.next` is shared between modes, so run `npm run build` (or `npm run dev`) again before returning to full-stack mode.
 
 ---
 

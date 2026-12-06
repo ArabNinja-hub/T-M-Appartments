@@ -1,12 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams, type ReadonlyURLSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   AlertCircle,
+  ArrowUpRight,
   CalendarCheck,
+  Check,
+  Copy,
   Info,
   Loader2,
   LockKeyhole,
@@ -18,9 +21,10 @@ import {
   type EnquirySubmissionData,
   type EnquirySubmissionInput,
 } from "@/lib/validation/enquiry";
-import { addDaysISODate, cn, isValidISODate, toISODate } from "@/lib/utils";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
+import { addDaysISODate, cn, formatDisplayDate, isValidISODate, toISODate } from "@/lib/utils";
 import type { PreferredContactMethod } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 
 export interface EnquiryApartmentOption {
   id: string;
@@ -35,16 +39,13 @@ interface AvailabilityState {
   key?: string;
 }
 
-export function EnquiryForm({
-  apartments,
-  initialApartmentId = "",
-  initialCheckIn = "",
-  initialCheckOut = "",
-  initialGuests = 2,
-  initialPreferredContact = "whatsapp",
-  headingId,
-  className,
-}: {
+interface StaticHandoffState {
+  summary: string;
+  whatsappUrl: string | null;
+  emailUrl: string | null;
+}
+
+export interface EnquiryFormProps {
   apartments: EnquiryApartmentOption[];
   initialApartmentId?: string;
   initialCheckIn?: string;
@@ -53,14 +54,62 @@ export function EnquiryForm({
   initialPreferredContact?: PreferredContactMethod;
   headingId?: string;
   className?: string;
-}) {
+  businessWhatsApp?: string;
+  businessEmail?: string;
+}
+
+/**
+ * On static hosts (GitHub Pages), query params are read client-side inside a
+ * Suspense boundary and key the inner form so QuickEnquiryBar navigation pre-fills.
+ * Full-stack mode continues to use server-resolved initial props unchanged.
+ */
+export function EnquiryForm(props: EnquiryFormProps) {
+  const searchParams = useSearchParams();
+  const isStaticSite = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+  const paramsKey = isStaticSite ? searchParams.toString() : "server";
+  return (
+    <EnquiryFormInner
+      key={paramsKey}
+      {...props}
+      staticParams={isStaticSite ? searchParams : null}
+    />
+  );
+}
+
+const ALLOWED_CONTACTS: PreferredContactMethod[] = ["whatsapp", "phone", "email"];
+
+function EnquiryFormInner({
+  apartments,
+  initialApartmentId: propApartmentId = "",
+  initialCheckIn: propCheckIn = "",
+  initialCheckOut: propCheckOut = "",
+  initialGuests: propGuests = 2,
+  initialPreferredContact: propPreferredContact = "whatsapp",
+  headingId,
+  className,
+  businessWhatsApp = "",
+  businessEmail = "",
+  staticParams,
+}: EnquiryFormProps & { staticParams: ReadonlyURLSearchParams | null }) {
   const router = useRouter();
+  const isStaticSite = staticParams !== null;
+  const initialApartmentId = staticParams?.get("apartment") ?? propApartmentId;
+  const initialCheckIn = staticParams?.get("checkIn") ?? propCheckIn;
+  const initialCheckOut = staticParams?.get("checkOut") ?? propCheckOut;
+  const parsedStaticGuests = Number.parseInt(staticParams?.get("guests") ?? "", 10);
+  const initialGuests = Number.isFinite(parsedStaticGuests) ? parsedStaticGuests : propGuests;
+  const staticContact = staticParams?.get("preferredContact") as PreferredContactMethod | null;
+  const initialPreferredContact =
+    staticContact && ALLOWED_CONTACTS.includes(staticContact) ? staticContact : propPreferredContact;
   const today = useMemo(() => toISODate(), []);
   const tomorrow = useMemo(() => addDaysISODate(today, 1), [today]);
   const formStartedAt = useRef<number>(0);
   const [serverError, setServerError] = useState<string | null>(null);
   const [availabilityResult, setAvailabilityResult] = useState<AvailabilityState | null>(null);
+  const [staticHandoff, setStaticHandoff] = useState<StaticHandoffState | null>(null);
+  const [copied, setCopied] = useState(false);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const handoffRef = useRef<HTMLDivElement>(null);
 
   const validInitialApartment = apartments.some((a) => a.id === initialApartmentId || a.slug === initialApartmentId)
     ? (apartments.find((a) => a.id === initialApartmentId || a.slug === initialApartmentId)?.id ?? "")
@@ -116,7 +165,8 @@ export function EnquiryForm({
       isValidISODate(watchedCheckOut) &&
       watchedCheckOut > watchedCheckIn,
   );
-  const lookupKey = canCheckAvailability
+  // Static hosts have no calendar database — never claim "no blocked dates on record" there.
+  const lookupKey = !isStaticSite && canCheckAvailability
     ? `${watchedApartmentId}|${watchedCheckIn}|${watchedCheckOut}`
     : "";
 
@@ -172,6 +222,7 @@ export function EnquiryForm({
 
   const onSubmit = async (values: EnquirySubmissionData) => {
     setServerError(null);
+    setStaticHandoff(null);
     if (selectedApartment && Number(values.guests) > selectedApartment.maxGuests) {
       setError("guests", {
         type: "validate",
@@ -179,6 +230,45 @@ export function EnquiryForm({
       });
       return;
     }
+
+    if (isStaticSite) {
+      const apartmentLabel = selectedApartment?.name ?? "Open to recommendations";
+      const summary = [
+        "Hello T & M Apartments,",
+        "",
+        "I would like to enquire about a stay:",
+        `Apartment: ${apartmentLabel}`,
+        `Check-in: ${formatDisplayDate(values.checkIn)} (${values.checkIn})`,
+        `Check-out: ${formatDisplayDate(values.checkOut)} (${values.checkOut})`,
+        `Guests: ${values.guests}`,
+        "",
+        `Name: ${values.fullName}`,
+        `Email: ${values.email}`,
+        `Phone / WhatsApp: ${values.phone}`,
+        `Preferred reply: ${{ whatsapp: "WhatsApp", phone: "Phone call", email: "Email" }[values.preferredContact] ?? values.preferredContact}`,
+        values.message ? `Notes: ${values.message}` : null,
+        "",
+        "I understand this is a booking enquiry, not a confirmed reservation. Please confirm availability and a tailored quote.",
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n");
+
+      const waNumber = normalizeWhatsAppNumber(businessWhatsApp);
+      const trimmedEmail = businessEmail.trim();
+      setCopied(false);
+      setStaticHandoff({
+        summary,
+        whatsappUrl: waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(summary)}` : null,
+        emailUrl: trimmedEmail
+          ? `mailto:${trimmedEmail}?subject=${encodeURIComponent(
+              `Booking enquiry ${values.checkIn} to ${values.checkOut} — ${values.fullName}`,
+            )}&body=${encodeURIComponent(summary)}`
+          : null,
+      });
+      requestAnimationFrame(() => handoffRef.current?.focus());
+      return;
+    }
+
     try {
       const response = await fetch("/api/enquiries", {
         method: "POST",
@@ -262,6 +352,17 @@ export function EnquiryForm({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {isStaticSite && (
+        <div className="flex items-start gap-2.5 border border-sand bg-linen/60 px-4 py-3 text-[12.5px] leading-relaxed text-stone">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brass-deep" aria-hidden="true" />
+          <p>
+            <strong className="text-charcoal">Direct handoff on this preview host:</strong> your
+            validated stay details are prepared for WhatsApp or email rather than stored in an
+            online inbox with a reference number.
+          </p>
         </div>
       )}
 
@@ -531,24 +632,96 @@ export function EnquiryForm({
         </p>
       </div>
 
-      <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Sending your enquiry…
-          </>
-        ) : (
-          <>
-            <Send className="h-4 w-4" /> Submit Booking Enquiry
-          </>
-        )}
-      </Button>
+      {isStaticSite && staticHandoff && (
+        <div
+          ref={handoffRef}
+          tabIndex={-1}
+          role="status"
+          className="border border-sage/35 border-l-2 border-l-sage bg-sage/[0.05] p-5 outline-none"
+        >
+          <p className="font-serif text-[1.5rem] font-semibold leading-snug text-charcoal">
+            Your stay request is ready to send.
+          </p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-stone">
+            {staticHandoff.whatsappUrl
+              ? "Nothing has been transmitted yet — tap Send on WhatsApp below and press send in WhatsApp to deliver your request to our team."
+              : staticHandoff.emailUrl
+                ? "Nothing has been transmitted yet — open the pre-filled email draft below and press send to deliver your request to our team."
+                : "Nothing has been transmitted yet because our direct WhatsApp and email lines have not been published on this preview. You can copy your validated request below to share once our contact lines go live."}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            {staticHandoff.whatsappUrl && (
+              <a
+                href={staticHandoff.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClasses({ variant: "whatsapp", size: "sm" })}
+              >
+                Send on WhatsApp <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            {staticHandoff.emailUrl && (
+              <a
+                href={staticHandoff.emailUrl}
+                className={buttonClasses({
+                  variant: staticHandoff.whatsappUrl ? "secondary" : "primary",
+                  size: "sm",
+                })}
+              >
+                Send by Email <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(staticHandoff.summary);
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  setCopied(false);
+                }
+              }}
+              className={buttonClasses({ variant: "secondary", size: "sm" })}
+            >
+              {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+              {copied ? "Copied" : "Copy enquiry details"}
+            </button>
+          </div>
+          <pre className="mt-4 max-h-64 overflow-auto whitespace-pre-wrap border border-sand bg-white p-4 font-sans text-[12.5px] leading-relaxed text-charcoal/90">
+            {staticHandoff.summary}
+          </pre>
+        </div>
+      )}
+
+      {!staticHandoff && (
+        <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />{" "}
+              {isStaticSite ? "Preparing your message…" : "Sending your enquiry…"}
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4" />{" "}
+              {isStaticSite ? "Prepare Enquiry Message" : "Submit Booking Enquiry"}
+            </>
+          )}
+        </Button>
+      )}
 
       <p className="flex items-center justify-center gap-2 text-center text-[12px] text-stone">
         <LockKeyhole className="h-3.5 w-3.5" />
-        Your details are used solely to respond to this enquiry.
+        {isStaticSite
+          ? "Nothing is sent until you confirm in WhatsApp or your email app."
+          : "Your details are used solely to respond to this enquiry."}
       </p>
       <p className="sr-only" aria-live="polite">
-        {isSubmitting ? "Submitting your enquiry, please wait." : ""}
+        {isSubmitting
+          ? isStaticSite
+            ? "Preparing your enquiry message, please wait."
+            : "Submitting your enquiry, please wait."
+          : ""}
       </p>
     </form>
   );

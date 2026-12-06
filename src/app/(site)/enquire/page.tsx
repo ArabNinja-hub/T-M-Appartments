@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { CalendarCheck, CheckCircle2, CreditCard, MessageSquareReply } from "lucide-react";
 import { getRepository } from "@/lib/db";
 import { buildPageMetadata } from "@/lib/seo";
@@ -44,9 +45,11 @@ const NEXT_STEPS = [
 export default async function EnquirePage({
   searchParams,
 }: {
-  searchParams: Promise<EnquireSearchParams>;
+  searchParams?: Promise<EnquireSearchParams>;
 }) {
-  const params = await searchParams;
+  const isStaticSite = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+  const params: EnquireSearchParams =
+    !isStaticSite && searchParams ? await searchParams : {};
   const [repo, settings] = await Promise.all([getRepository(), getSiteSettings()]);
   const apartments = await repo.listApartments();
   const enquiryOptions = apartments.map((a) => ({
@@ -152,15 +155,19 @@ export default async function EnquirePage({
                 Fields marked <span className="text-terracotta">*</span> are required.
               </p>
               <div className="mt-7">
-                <EnquiryForm
-                  apartments={enquiryOptions}
-                  initialApartmentId={selectedApartment?.id ?? params.apartment ?? ""}
-                  initialCheckIn={params.checkIn ?? ""}
-                  initialCheckOut={params.checkOut ?? ""}
-                  initialGuests={initialGuests}
-                  initialPreferredContact={preferredContact}
-                  headingId="enquire-form-heading"
-                />
+                <Suspense fallback={<div className="min-h-[520px]" aria-hidden="true" />}>
+                  <EnquiryForm
+                    apartments={enquiryOptions}
+                    initialApartmentId={selectedApartment?.id ?? params.apartment ?? ""}
+                    initialCheckIn={params.checkIn ?? ""}
+                    initialCheckOut={params.checkOut ?? ""}
+                    initialGuests={initialGuests}
+                    initialPreferredContact={preferredContact}
+                    headingId="enquire-form-heading"
+                    businessWhatsApp={settings.whatsapp}
+                    businessEmail={settings.email}
+                  />
+                </Suspense>
               </div>
             </div>
           </div>
