@@ -200,8 +200,12 @@ function ConfirmationShell({
   wide?: boolean;
 }) {
   return (
-    <section className="py-16 sm:py-24">
-      <Container className={wide ? "max-w-3xl" : "max-w-2xl"}>{children}</Container>
+    <section className="bg-linen/35 py-14 sm:py-24">
+      <Container className={wide ? "max-w-3xl" : "max-w-2xl"}>
+        <div className="brass-top-edge border border-sand bg-ivory p-6 shadow-lift sm:p-10">
+          {children}
+        </div>
+      </Container>
     </section>
   );
 }

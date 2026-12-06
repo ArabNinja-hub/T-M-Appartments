@@ -61,12 +61,16 @@ export default async function AboutPage() {
         <Container>
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-6">
-              <p className="eyebrow text-brass-deep">Our approach</p>
+              <p className="eyebrow flex items-center gap-3 text-brass-deep">
+                <span className="inline-block h-px w-7 bg-brass/70" aria-hidden="true" />
+                Our approach
+              </p>
               <h2
                 id="approach-heading"
-                className="mt-4 font-serif text-[2.3rem] leading-[1.1] font-medium text-charcoal sm:text-[2.8rem]"
+                className="mt-4 font-serif text-[2.4rem] leading-[1.06] font-medium tracking-[-0.02em] text-charcoal sm:text-[3rem]"
               >
-                A comfortable base for whatever brings you to town.
+                A comfortable base for{" "}
+                <em className="text-brass-deep">whatever brings you to town.</em>
               </h2>
               <p className="mt-6 text-[15.5px] leading-relaxed text-stone">{settings.aboutIntro}</p>
               <p className="mt-4 text-[15.5px] leading-relaxed text-stone">
@@ -85,16 +89,22 @@ export default async function AboutPage() {
             </Reveal>
 
             <Reveal className="lg:col-span-6" delayMs={100}>
-              <div className="relative aspect-[4/3] overflow-hidden bg-linen">
-                <Image
-                  src="/images/placeholders/two-bedroom-living.jpg"
-                  alt="Placeholder photo of a spacious apartment lounge and dining area opening onto greenery"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+              <div className="relative pr-3 pt-3 sm:pr-4 sm:pt-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-auto right-0 top-0 h-2/3 w-2/3 border-r border-t border-brass/45"
                 />
+                <div className="relative aspect-[4/3] overflow-hidden bg-linen shadow-soft">
+                  <Image
+                    src="/images/placeholders/two-bedroom-living.jpg"
+                    alt="Placeholder photo of a spacious apartment lounge and dining area opening onto greenery"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="relative aspect-[4/3] overflow-hidden bg-linen">
                   <Image
                     src="/images/placeholders/bathroom-rain-shower.jpg"
@@ -128,9 +138,14 @@ export default async function AboutPage() {
           />
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {SUITABLE_FOR.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="border border-sand bg-ivory p-7">
-                <Icon className="h-6 w-6 text-brass-deep" aria-hidden="true" />
-                <h3 className="mt-5 font-serif text-[1.5rem] font-semibold leading-snug text-charcoal">{title}</h3>
+              <div
+                key={title}
+                className="group border border-sand bg-ivory p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:bg-white hover:shadow-soft"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brass-deep ring-1 ring-sand transition-colors group-hover:bg-brass-deep group-hover:text-ivory group-hover:ring-brass-deep">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-6 font-serif text-[1.55rem] font-semibold leading-snug text-charcoal">{title}</h3>
                 <p className="mt-3 text-[14px] leading-relaxed text-stone">{body}</p>
               </div>
             ))}
@@ -178,20 +193,24 @@ export default async function AboutPage() {
 
       {/* CTA */}
       <section className="pb-20 sm:pb-28">
-        <Container className="text-center">
-          <h2 className="mx-auto max-w-2xl font-serif text-4xl font-medium leading-tight text-charcoal sm:text-5xl">
-            Ready to plan a comfortable stay?
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-stone">
-            Send your preferred dates and we will respond with availability and a clear quote.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/enquire" size="lg" withArrow>
-              Enquire About Dates
-            </ButtonLink>
-            <ButtonLink href="/gallery" variant="secondary" size="lg">
-              View the Gallery
-            </ButtonLink>
+        <Container>
+          <div className="brass-top-edge bg-forest px-6 py-14 text-center text-ivory shadow-lift sm:px-12 sm:py-16">
+            <p className="eyebrow text-brass-light">Direct, personal booking</p>
+            <h2 className="mx-auto mt-4 max-w-2xl font-serif text-[2.5rem] font-medium leading-[1.08] tracking-[-0.02em] sm:text-[3.2rem]">
+              Ready to plan a <em className="text-brass-light">comfortable stay?</em>
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/75">
+              Send your preferred dates and we will respond with verified availability and a clear,
+              tailored quote — no payment or commitment required to enquire.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <ButtonLink href="/enquire" variant="light" size="lg" withArrow>
+                Enquire About Dates
+              </ButtonLink>
+              <ButtonLink href="/gallery" variant="outline-light" size="lg">
+                View the Gallery
+              </ButtonLink>
+            </div>
           </div>
         </Container>
       </section>

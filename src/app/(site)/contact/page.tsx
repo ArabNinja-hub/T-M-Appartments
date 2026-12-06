@@ -48,11 +48,11 @@ export default async function ContactPage({
         <Container>
           <div className="grid gap-5 md:grid-cols-3">
             {/* Phone */}
-            <div className="flex flex-col border border-sand bg-white p-7">
-              <span className="flex h-11 w-11 items-center justify-center border border-sand bg-ivory text-brass-deep">
+            <div className="flex flex-col border border-sand bg-white p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-soft sm:p-8">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-linen text-brass-deep ring-1 ring-sand">
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h2 className="mt-5 font-serif text-2xl font-semibold text-charcoal">Call us</h2>
+              <h2 className="mt-5 font-serif text-[1.75rem] font-semibold text-charcoal">Call us</h2>
               <p className="mt-2 flex-1 text-sm text-stone">
                 Speak directly with our team about availability, arrival times or group bookings.
               </p>
@@ -69,11 +69,11 @@ export default async function ContactPage({
             </div>
 
             {/* WhatsApp */}
-            <div className="flex flex-col border border-sand bg-white p-7">
-              <span className="flex h-11 w-11 items-center justify-center border border-sand bg-ivory text-whatsapp">
+            <div className="brass-top-edge flex flex-col border border-sand bg-white p-7 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft sm:p-8">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-whatsapp/10 text-whatsapp ring-1 ring-whatsapp/20">
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h2 className="mt-5 font-serif text-2xl font-semibold text-charcoal">WhatsApp</h2>
+              <h2 className="mt-5 font-serif text-[1.75rem] font-semibold text-charcoal">WhatsApp</h2>
               <p className="mt-2 flex-1 text-sm text-stone">
                 Message us for quick questions, directions or help choosing the right apartment.
               </p>
@@ -88,11 +88,11 @@ export default async function ContactPage({
             </div>
 
             {/* Email */}
-            <div className="flex flex-col border border-sand bg-white p-7">
-              <span className="flex h-11 w-11 items-center justify-center border border-sand bg-ivory text-brass-deep">
+            <div className="flex flex-col border border-sand bg-white p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-brass/50 hover:shadow-soft sm:p-8">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-linen text-brass-deep ring-1 ring-sand">
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h2 className="mt-5 font-serif text-2xl font-semibold text-charcoal">Email</h2>
+              <h2 className="mt-5 font-serif text-[1.75rem] font-semibold text-charcoal">Email</h2>
               <p className="mt-2 flex-1 text-sm text-stone">
                 Prefer writing? Email us your itinerary or corporate accommodation requirements.
               </p>
@@ -111,7 +111,7 @@ export default async function ContactPage({
 
           {/* Enquiry form + location sidebar */}
           <div className="mt-16 grid items-start gap-12 lg:grid-cols-12">
-            <div className="border border-sand bg-white p-6 shadow-soft sm:p-9 lg:col-span-7">
+            <div className="brass-top-edge border border-sand bg-white p-6 shadow-lift sm:p-10 lg:col-span-7">
               <p className="eyebrow text-brass-deep">Booking &amp; general enquiries</p>
               <h2 id="contact-form-heading" className="mt-3 font-serif text-3xl font-medium text-charcoal sm:text-4xl">
                 Send us your stay details.
@@ -142,7 +142,7 @@ export default async function ContactPage({
                 </div>
               </div>
 
-              <div className="border border-sand bg-linen/60 p-7">
+              <div className="border border-sand border-l-2 border-l-brass bg-linen/60 p-7">
                 <h3 className="font-serif text-2xl font-semibold text-charcoal">Practical details</h3>
                 <dl className="mt-4 space-y-4 text-sm">
                   <div className="flex items-start gap-3">

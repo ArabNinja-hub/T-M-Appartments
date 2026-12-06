@@ -117,22 +117,23 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
               <PhotoGallery images={apartment.images} apartmentName={apartment.name} />
 
               {/* Key specifications */}
-              <dl className="mt-10 grid grid-cols-2 border-l border-t border-sand sm:grid-cols-4">
+              <dl className="mt-10 grid grid-cols-2 border-l border-t border-sand bg-white sm:grid-cols-4">
                 {specs.map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="border-b border-r border-sand p-4 sm:p-5">
-                    <dt className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-stone">
+                  <div key={label} className="border-b border-r border-sand p-5 sm:p-6">
+                    <dt className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-stone">
                       <Icon className="h-4 w-4 text-brass-deep" aria-hidden="true" />
                       {label}
                     </dt>
-                    <dd className="mt-2 text-[14px] font-semibold leading-snug text-charcoal">{value}</dd>
+                    <dd className="mt-2.5 text-[14px] font-semibold leading-snug text-charcoal">{value}</dd>
                   </div>
                 ))}
               </dl>
 
               {/* Description */}
               <div className="mt-12">
-                <h2 className="font-serif text-[2rem] font-medium text-charcoal">About this apartment</h2>
-                <div className="mt-4 space-y-4 text-[15.5px] leading-relaxed text-stone">
+                <p className="eyebrow text-brass-deep">The space</p>
+                <h2 className="mt-2.5 font-serif text-[2.25rem] leading-tight font-medium text-charcoal">About this apartment</h2>
+                <div className="mt-4 space-y-4 text-[15.5px] leading-[1.8] text-stone">
                   {paragraphs.map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
                   ))}
@@ -141,14 +142,14 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
 
               {/* Features & ideal for */}
               {(apartment.features.length > 0 || apartment.idealFor.length > 0) && (
-                <div className="mt-12 grid gap-10 border-t border-sand pt-10 sm:grid-cols-2">
+                <div className="mt-10 grid gap-10 border border-sand bg-linen/45 p-6 sm:grid-cols-2 sm:p-8">
                   {apartment.features.length > 0 && (
                     <div>
-                      <h2 className="font-serif text-[1.75rem] font-medium text-charcoal">Apartment features</h2>
+                      <h2 className="font-serif text-[1.8rem] font-medium text-charcoal">Apartment features</h2>
                       <ul className="mt-4 space-y-3">
                         {apartment.features.map((feature) => (
-                          <li key={feature} className="flex items-start gap-2.5 text-[14.5px] text-stone">
-                            <Check className="mt-1 h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
+                          <li key={feature} className="flex items-start gap-2.5 text-[14.5px] text-charcoal/85">
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-brass-deep" aria-hidden="true" />
                             {feature}
                           </li>
                         ))}
@@ -157,17 +158,21 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
                   )}
                   {apartment.idealFor.length > 0 && (
                     <div>
-                      <h2 className="font-serif text-[1.75rem] font-medium text-charcoal">Well suited to</h2>
+                      <h2 className="font-serif text-[1.8rem] font-medium text-charcoal">Well suited to</h2>
                       <ul className="mt-4 flex flex-wrap gap-2">
                         {apartment.idealFor.map((item) => (
                           <li
                             key={item}
-                            className="border border-sand bg-linen/60 px-3 py-1.5 text-[13px] font-medium text-charcoal"
+                            className="border border-sand-deep/70 bg-ivory px-3.5 py-1.5 text-[12.5px] font-semibold text-charcoal"
                           >
                             {item}
                           </li>
                         ))}
                       </ul>
+                      <p className="mt-5 text-[13px] leading-relaxed text-stone">
+                        Not sure this is the right fit? Share who is travelling and we will recommend
+                        the most comfortable layout for your group.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -176,11 +181,11 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
               {/* Amenities */}
               {amenities.length > 0 && (
                 <div className="mt-12 border-t border-sand pt-10">
-                  <h2 className="font-serif text-[1.75rem] font-medium text-charcoal">Available amenities</h2>
+                  <h2 className="font-serif text-[2rem] font-medium text-charcoal">Available amenities</h2>
                   <ul className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                     {amenities.map(({ key, label, icon: Icon }) => (
-                      <li key={key} className="flex items-center gap-3 text-[14.5px] text-charcoal/90">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-sand bg-ivory text-brass-deep">
+                      <li key={key} className="flex items-center gap-3 text-[14.5px] font-medium text-charcoal/90">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linen text-brass-deep ring-1 ring-sand">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </span>
                         {label}
@@ -211,7 +216,7 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
 
             {/* Sticky enquiry sidebar */}
             <aside className="hidden lg:col-span-4 lg:block" aria-label={`Enquire about ${apartment.name}`}>
-              <div className="sticky top-[100px] border border-sand bg-white p-7 shadow-soft">
+              <div className="brass-top-edge sticky top-[100px] border border-sand bg-white p-7 shadow-lift">
                 <p className="eyebrow text-brass-deep">Plan your stay</p>
                 <div className="mt-3">
                   <PriceDisplay
@@ -265,6 +270,26 @@ export default async function ApartmentDetailPage({ params }: PageProps) {
                   No payment is taken online. We verify availability first and confirm all details
                   with you directly.
                 </p>
+
+                <div className="mt-6 border border-sand bg-linen/55 p-5">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-brass-deep">
+                    What happens next
+                  </p>
+                  <ol className="mt-3 space-y-3">
+                    {[
+                      "We check live availability for your dates",
+                      "You receive a clear, tailored quote",
+                      "You decide and confirm directly with us",
+                    ].map((step, idx) => (
+                      <li key={step} className="flex items-start gap-2.5 text-[12.5px] leading-snug text-charcoal/85">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-brass/40 bg-ivory font-serif text-[12px] font-semibold text-brass-deep">
+                          {idx + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </aside>
           </div>

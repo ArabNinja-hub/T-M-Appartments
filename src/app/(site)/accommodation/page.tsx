@@ -35,27 +35,28 @@ export default async function AccommodationPage() {
         <Container>
           <ApartmentListFilter apartments={apartments} />
 
-          <div className="mt-16 grid items-center gap-8 border border-sand bg-linen/60 p-8 sm:p-10 lg:grid-cols-[1fr_auto]">
+          <div className="brass-top-edge mt-16 grid items-center gap-8 bg-forest p-8 text-ivory shadow-lift sm:p-11 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="eyebrow text-brass-deep">Not sure which fits best?</p>
-              <h2 className="mt-2 font-serif text-3xl font-medium text-charcoal">
-                Tell us who is travelling and we&apos;ll recommend the right layout.
+              <p className="eyebrow text-brass-light">Personal recommendation</p>
+              <h2 className="mt-3 font-serif text-[2.1rem] leading-tight font-medium sm:text-[2.5rem]">
+                Tell us who is travelling and we&apos;ll{" "}
+                <em className="text-brass-light">recommend the right layout.</em>
               </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone">
+              <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-ivory/75">
                 Travelling with children, colleagues, or for an extended work assignment? Select
                 &quot;Open to recommendations&quot; on the enquiry form and we will match you with the
                 most suitable available option.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-              <ButtonLink href="/enquire" withArrow>
+              <ButtonLink href="/enquire" variant="light" withArrow>
                 Ask for a Recommendation
               </ButtonLink>
               <WhatsAppButton
                 number={settings.whatsapp}
                 context={{ type: "general" }}
                 label="Message on WhatsApp"
-                variant="secondary"
+                variant="outline-light"
               />
             </div>
           </div>

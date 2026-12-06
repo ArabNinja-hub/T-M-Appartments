@@ -21,23 +21,32 @@ export function ApartmentListFilter({ apartments }: { apartments: Apartment[] })
 
   return (
     <div>
-      <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter apartments by group size">
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.key}
-            type="button"
-            onClick={() => setActive(filter.key)}
-            aria-pressed={active === filter.key}
-            className={cn(
-              "min-h-[42px] border px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors",
-              active === filter.key
-                ? "border-forest bg-forest text-ivory"
-                : "border-sand-deep bg-transparent text-charcoal hover:border-charcoal",
-            )}
-          >
-            {filter.label}
-          </button>
-        ))}
+      <div className="mb-10 flex flex-col gap-4 border-b border-sand pb-7 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="eyebrow mb-3 text-[9.5px] text-brass-deep">Filter by group size</p>
+          <div className="flex flex-wrap gap-2.5" role="group" aria-label="Filter apartments by group size">
+            {FILTERS.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                onClick={() => setActive(filter.key)}
+                aria-pressed={active === filter.key}
+                className={cn(
+                  "min-h-[42px] border px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.13em] transition-all",
+                  active === filter.key
+                    ? "border-forest bg-forest text-ivory shadow-soft"
+                    : "border-sand-deep bg-white/60 text-charcoal hover:border-charcoal hover:bg-white",
+                )}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="text-[12.5px] text-stone lg:pb-2.5" aria-hidden="true">
+          {visible.length} {visible.length === 1 ? "layout" : "layouts"} ·{" "}
+          <span className="font-semibold text-charcoal">Price on enquiry</span>
+        </p>
       </div>
 
       <p className="sr-only" aria-live="polite">

@@ -5,9 +5,8 @@ import { PLACEHOLDER_LABELS } from "@/config/site";
 import { formatFullAddress } from "@/lib/site-content";
 import type { Apartment, SiteSettings } from "@/lib/types";
 import { buildTelUrl } from "@/lib/whatsapp";
-import { ButtonLink } from "@/components/ui/button";
-import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { BrandMark } from "./brand-mark";
+import { ConversionBand } from "./conversion-band";
 
 export function SiteFooter({
   settings,
@@ -27,32 +26,7 @@ export function SiteFooter({
         Contact and site information
       </h2>
 
-      {/* Pre-footer conversion band */}
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-5 py-14 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-16">
-          <div className="max-w-xl">
-            <p className="eyebrow text-brass-light">Plan your stay</p>
-            <p className="mt-3 font-serif text-3xl leading-tight font-medium sm:text-4xl">
-              Tell us your dates. We&apos;ll check availability and tailor a quote for you.
-            </p>
-            <p className="mt-3 text-sm text-ivory/70">
-              Every enquiry is reviewed personally — no instant-booking guesswork, no obligation.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-            <ButtonLink href="/enquire" variant="light" size="lg" withArrow>
-              Start an Enquiry
-            </ButtonLink>
-            <WhatsAppButton
-              number={settings.whatsapp}
-              context={{ type: "general" }}
-              label="Chat on WhatsApp"
-              variant="outline-light"
-              size="lg"
-            />
-          </div>
-        </div>
-      </div>
+      <ConversionBand whatsapp={settings.whatsapp} />
 
       <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-12 lg:px-12 lg:py-16">
         <div className="lg:col-span-4">

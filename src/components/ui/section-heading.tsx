@@ -30,20 +30,23 @@ export function SectionHeading({
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow && (
           <p className={cn("eyebrow mb-4 flex items-center gap-3", align === "center" && "justify-center", light ? "text-brass-light" : "text-brass-deep")}>
-            <span className={cn("inline-block h-px w-6", light ? "bg-brass-light/70" : "bg-brass/60")} aria-hidden="true" />
+            <span className={cn("inline-block h-px w-7", light ? "bg-brass-light/80" : "bg-brass/70")} aria-hidden="true" />
             {eyebrow}
+            {align === "center" && (
+              <span className={cn("inline-block h-px w-7", light ? "bg-brass-light/80" : "bg-brass/70")} aria-hidden="true" />
+            )}
           </p>
         )}
         <h2
           className={cn(
-            "font-serif text-[2.15rem] leading-[1.1] font-medium tracking-[-0.015em] sm:text-[2.75rem]",
+            "font-serif text-[2.35rem] leading-[1.06] font-medium tracking-[-0.02em] sm:text-[3rem] lg:text-[3.2rem]",
             light ? "text-ivory" : "text-charcoal",
           )}
         >
           {title}
         </h2>
         {description && (
-          <p className={cn("mt-5 text-[15.5px] leading-relaxed", light ? "text-ivory/75" : "text-stone")}>
+          <p className={cn("mt-5 text-[15.5px] leading-[1.75]", light ? "text-ivory/75" : "text-stone", align === "left" && "max-w-xl")}>
             {description}
           </p>
         )}

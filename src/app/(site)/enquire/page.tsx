@@ -81,30 +81,33 @@ export default async function EnquirePage({
           <div className="grid items-start gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-[100px]">
-                <p className="eyebrow text-brass-deep">How it works</p>
-                <h2 className="mt-3 font-serif text-[2.1rem] leading-tight font-medium text-charcoal">
-                  No instant charges. No guesswork.
+                <p className="eyebrow flex items-center gap-3 text-brass-deep">
+                  <span className="inline-block h-px w-7 bg-brass/70" aria-hidden="true" />
+                  How it works
+                </p>
+                <h2 className="mt-3 font-serif text-[2.35rem] leading-[1.08] font-medium tracking-[-0.02em] text-charcoal">
+                  No instant charges. <em className="text-brass-deep">No guesswork.</em>
                 </h2>
-                <p className="mt-4 text-[15px] leading-relaxed text-stone">
+                <p className="mt-4 text-[15px] leading-[1.75] text-stone">
                   Submitting this form sends an enquiry — <strong className="text-charcoal">not a confirmed reservation</strong>.
                   We personally confirm availability before your booking is agreed.
                 </p>
 
-                <div className="mt-8 space-y-6">
+                <div className="relative mt-9 space-y-7 before:absolute before:bottom-5 before:left-[21px] before:top-5 before:w-px before:bg-sand-deep/70">
                   {NEXT_STEPS.map(({ icon: Icon, title, body }) => (
-                    <div key={title} className="flex items-start gap-4">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-sand bg-linen text-brass-deep">
+                    <div key={title} className="relative flex items-start gap-4">
+                      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sand bg-linen text-brass-deep ring-4 ring-ivory">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <div>
-                        <h3 className="text-[15px] font-semibold text-charcoal">{title}</h3>
+                      <div className="pt-0.5">
+                        <h3 className="font-serif text-[1.35rem] font-semibold leading-snug text-charcoal">{title}</h3>
                         <p className="mt-1 text-[13.5px] leading-relaxed text-stone">{body}</p>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-9 border border-sand bg-linen/60 p-6">
+                <div className="mt-9 border border-sand border-l-2 border-l-brass bg-linen/60 p-6">
                   <div className="flex items-start gap-3">
                     <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-brass-deep" aria-hidden="true" />
                     <div>
@@ -141,8 +144,8 @@ export default async function EnquirePage({
               </div>
             </div>
 
-            <div className="border border-sand bg-white p-6 shadow-soft sm:p-9 lg:col-span-7">
-              <h2 id="enquire-form-heading" className="font-serif text-3xl font-medium text-charcoal">
+            <div className="brass-top-edge border border-sand bg-white p-6 shadow-lift sm:p-10 lg:col-span-7">
+              <h2 id="enquire-form-heading" className="font-serif text-[2.15rem] font-medium text-charcoal">
                 Your stay details
               </h2>
               <p className="mt-2 text-sm text-stone">

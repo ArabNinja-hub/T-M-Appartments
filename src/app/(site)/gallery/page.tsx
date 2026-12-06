@@ -44,12 +44,16 @@ export default async function GalleryPage() {
             </div>
           )}
 
-          <div className="mt-16 flex flex-col items-center justify-between gap-6 border border-sand bg-forest p-8 text-ivory sm:p-10 lg:flex-row">
+          <div className="brass-top-edge mt-16 flex flex-col items-start justify-between gap-6 bg-forest p-8 text-ivory shadow-lift sm:p-11 lg:flex-row lg:items-center">
             <div>
               <p className="eyebrow text-brass-light">Like what you see?</p>
-              <h2 className="mt-2 font-serif text-3xl font-medium sm:text-4xl">
-                Check availability for your travel dates.
+              <h2 className="mt-3 font-serif text-[2.15rem] leading-tight font-medium sm:text-[2.6rem]">
+                Check availability for{" "}
+                <em className="text-brass-light">your travel dates.</em>
               </h2>
+              <p className="mt-2.5 text-[14px] text-ivory/75">
+                Personally verified availability and a clear quote — no payment required to enquire.
+              </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/enquire" variant="light" withArrow>

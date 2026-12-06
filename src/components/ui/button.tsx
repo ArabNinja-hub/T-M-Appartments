@@ -4,28 +4,37 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
-export type ButtonVariant = "primary" | "secondary" | "light" | "outline-light" | "whatsapp" | "ghost";
+export type ButtonVariant =
+  | "primary"
+  | "brass"
+  | "secondary"
+  | "light"
+  | "outline-light"
+  | "whatsapp"
+  | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-forest text-ivory border border-forest hover:bg-forest-light hover:border-forest-light shadow-[0_6px_20px_-10px_rgba(30,46,38,0.6)]",
+    "bg-forest text-ivory border border-forest hover:bg-forest-light hover:border-forest-light shadow-[0_8px_22px_-12px_rgba(30,46,38,0.65)] hover:shadow-[0_12px_26px_-12px_rgba(30,46,38,0.75)] hover:-translate-y-px",
+  brass:
+    "bg-brass-deep text-ivory border border-brass-deep hover:bg-[#866736] hover:border-[#866736] shadow-[0_8px_22px_-12px_rgba(118,89,44,0.7)] hover:-translate-y-px",
   secondary:
-    "bg-transparent text-charcoal border border-charcoal/25 hover:border-charcoal hover:bg-linen",
+    "bg-white/60 text-charcoal border border-charcoal/25 hover:border-charcoal hover:bg-white hover:-translate-y-px",
   light:
-    "bg-ivory text-charcoal border border-ivory hover:bg-white",
+    "bg-ivory text-charcoal border border-ivory hover:bg-white hover:shadow-[0_10px_26px_-12px_rgba(0,0,0,0.45)] hover:-translate-y-px",
   "outline-light":
-    "bg-transparent text-white border border-white/40 hover:border-white hover:bg-white/10 backdrop-blur-[2px]",
+    "bg-white/[0.04] text-white border border-white/40 hover:border-white hover:bg-white/12 backdrop-blur-[3px]",
   whatsapp:
-    "bg-whatsapp text-white border border-whatsapp hover:bg-[#184c37]",
+    "bg-whatsapp text-white border border-whatsapp hover:bg-[#184c37] shadow-[0_8px_22px_-14px_rgba(31,94,69,0.7)] hover:-translate-y-px",
   ghost:
     "bg-transparent text-charcoal border border-transparent hover:bg-linen",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "min-h-[38px] px-4 py-2 text-[12px]",
-  md: "min-h-[44px] px-6 py-2.5 text-[12.5px]",
-  lg: "min-h-[50px] px-7 py-3 text-[13px]",
+  sm: "min-h-[40px] px-4 py-2 text-[11.5px]",
+  md: "min-h-[46px] px-6 py-2.5 text-[12px]",
+  lg: "min-h-[52px] px-7 py-3 text-[12.5px]",
 };
 
 export function buttonClasses({
