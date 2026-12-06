@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Production / coverage / test artifacts
+build/
+coverage/
+playwright-report/
+test-results/
+
+# Local database & uploaded media (never commit guest enquiries or admin uploads)
+data/
+
+# Environment variables (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+*.log
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+.next-e2e/
