@@ -119,6 +119,8 @@ See [`.env.example`](./.env.example) for the annotated template.
 | `NEXT_PUBLIC_SITE_URL` | Public | Canonical origin for metadata, sitemap, JSON-LD |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` / `NEXT_PUBLIC_PHONE_NUMBER` / `NEXT_PUBLIC_CONTACT_EMAIL` | Public | Optional initial contact fallbacks (leave blank until confirmed; `/admin/settings` overrides via DB) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` (≥12 chars), `AUTH_SECRET` (≥32 chars) | Server only | Local-mode admin login & HMAC session signing |
+| `TM_DATA_DIR` (and optional `TM_SQLITE_PATH`) | Server only | Directory for local SQLite DB + uploads; mount a persistent disk here on single-container hosts |
+| `PORT` | Server only | Optional listen port for `npm run start` (defaults to `3000`) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Enable hosted Supabase mode (all three Supabase keys required) |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server only** | Repository writes & Storage admin operations; bypasses RLS only after `assertAdmin()` |
 | `SUPABASE_STORAGE_BUCKET` | Server only | Defaults to `property-images` |
@@ -200,6 +202,34 @@ Runs on **Desktop Chrome** and **Pixel 5 mobile** (public journeys):
 Before running E2E locally, make sure the app is built and running (`npm run build && npm run start`). By default Playwright reuses a running server on port 3000 (or starts `npm run start` itself). If repeated local runs hit the anti-spam limits, set a local-only `RATE_LIMIT_BYPASS_TOKEN` (≥16 chars) in `.env.local` — Playwright reads `.env.local` and sends it automatically.
 
 If your environment cannot download Playwright's bundled Chromium, point `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium` and set `PLAYWRIGHT_SKIP_WEBSERVER=1` when a server is already running.
+
+---
+
+## Deploying to a public URL
+
+This is a full-stack Next.js app (Server Actions, `/api/enquiries`, admin auth, database writes), so **static hosting such as GitHub Pages will not work**. Choose one of these two supported setups:
+
+### Option A — Single Node host with a persistent disk (simplest; keeps built-in SQLite, no Supabase needed)
+Works on **Render** (Web Service + Persistent Disk), **Railway** (service + volume), **Fly.io**, or any VPS running Node ≥ 22.12:
+
+1. Push/merge this branch to `main` and connect the GitHub repo as a Node web service.
+2. Set **Build command:** `npm ci && npm run build` and **Start command:** `npm run start` (binds `0.0.0.0` and respects the host's `PORT`).
+3. Attach a persistent disk/volume (e.g. mounted at `/var/data`) and set environment variables:
+   - `TM_DATA_DIR="/var/data"`
+   - `NEXT_PUBLIC_SITE_URL="https://<your-public-domain>"`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (≥12 chars), `AUTH_SECRET` (≥32 random chars: `node -e 'console.log(require("crypto").randomBytes(48).toString("base64url"))'`)
+   - Optional: `RESEND_API_KEY`, `EMAIL_FROM`, `ENQUIRY_NOTIFICATION_EMAIL`
+   - Leave `RATE_LIMIT_BYPASS_TOKEN` **unset** in production.
+4. Deploy, then sign in at `https://<your-domain>/admin` to add real contact details and property photos.
+
+### Option B — Vercel (serverless) + Supabase
+Serverless filesystems are ephemeral/read-only, so local SQLite and local uploads **must not** be used on Vercel:
+
+1. Create a free Supabase project, run `supabase/migrations/0001_initial_schema.sql` (and optionally `supabase/seed.sql`), and grant your Supabase Auth user admin access (`admin_users` row or `ADMIN_EMAILS`).
+2. Import the GitHub repo into Vercel (Next.js is auto-detected; no custom build settings needed).
+3. Add `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAILS`, and optional Resend keys in Vercel → Project → Environment Variables, then redeploy.
+
+> GitHub alone cannot deploy this app from CI without a hosting account connected — link Render, Railway, or Vercel to `ArabNinja-hub/T-M-Appartments` in the hosting provider's dashboard (no tokens need to be shared in chat).
 
 ---
 

@@ -2,7 +2,6 @@ import { getRepository } from "@/lib/db";
 import { buildLodgingJsonLd } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/site-content";
 import type { Apartment } from "@/lib/types";
-import { MobileEnquiryBar } from "@/components/layout/mobile-enquiry-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -37,7 +36,6 @@ export default async function PublicSiteLayout({
         {children}
       </main>
       <SiteFooter settings={settings} apartments={apartments} />
-      <MobileEnquiryBar whatsapp={settings.whatsapp} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

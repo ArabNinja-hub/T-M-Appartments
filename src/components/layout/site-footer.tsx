@@ -21,7 +21,7 @@ export function SiteFooter({
   const hasStayTimes = Boolean(settings.checkInTime || settings.checkOutTime);
 
   return (
-    <footer className="bg-forest text-ivory pb-[76px] md:pb-0" aria-labelledby="footer-heading">
+    <footer className="bg-forest text-ivory" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Contact and site information
       </h2>
